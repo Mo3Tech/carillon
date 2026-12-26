@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CARILLON</title><meta name="claude:search" content="CARILLON, jeu de tir à la première personne (FPS) de science-fiction, en français. On traverse une lune de sel en cinq zones pour faire taire des machines-cloches en porcelaine, avec un boss final. Partie d'environ dix minutes, au clavier et à la souris, sur ordinateur. Décor 3D au soleil couchant, ciel mauve et planète à anneaux."><style>/*CSS*/</style></head>
+<body><canvas id="view"></canvas>
+<div id="hud" hidden>
+  <div id="low"></div><div id="vig"></div><div id="scope"></div><div id="dirs"></div>
+  <div id="compass"><div id="ticks"></div></div>
+  <div id="boss" hidden><span id="boss-n"></span><div class="bar"><i id="boss-f"></i></div><small id="boss-s"></small></div>
+  <div id="goalbox"><small>Objectif</small><p id="goal"></p></div>
+  <div id="prog" hidden><span id="prog-t"></span><div class="bar"><i id="prog-f"></i></div></div>
+  <div id="toasts"></div><div id="zone"><small id="zone-n"></small><b id="zone-t"></b></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="hit"><i></i><i></i><i></i><i></i></div><div id="warn"></div>
+  <div id="mark"><i></i><span id="mark-d"></span></div>
+  <div id="prompt" hidden><kbd>E</kbd><span id="prompt-t"></span></div>
+  <div id="sub" aria-live="polite"></div>
+  <div id="vitals"><small>Bouclier</small><div class="bar shield"><i id="shield-f"></i></div><div class="bar health"><i id="health-f"></i></div></div>
+  <div id="ammo"><span id="gun"></span><div><b id="mag"></b><span id="res"></span></div><span id="nades" aria-label="Grenades"></span><small id="slots"></small></div>
+  <div id="dead" hidden><b>Combinaison rompue</b><span>Reprise au dernier point sûr</span></div>
+</div>
+<section id="menu"><div class="col"><h1>Carillon</h1><p class="lead">Sur une lune de sel, des machines de porcelaine se réveillent. Fais taire leur cloche avant qu'elle ne sonne une dernière fois.</p>
+  <fieldset><legend>Difficulté</legend><label><input type="radio" name="diff" value="facile"><span>Facile</span></label><label><input type="radio" name="diff" value="normal"><span>Normal</span></label><label><input type="radio" name="diff" value="difficile"><span>Difficile</span></label></fieldset>
+  <button id="b-play" class="main">Jouer</button><button data-open="help">Commandes</button><button data-open="settings">Réglages</button><p id="best"></p></div></section>
+<section id="pause" hidden><div class="col"><h2>Pause</h2><p id="lock-msg" role="status"></p><button id="b-resume" class="main">Reprendre</button><button id="b-check">Dernier point sûr</button><button data-open="help">Commandes</button><button data-open="settings">Réglages</button><button id="b-restart">Recommencer</button><button id="b-quit">Quitter la partie</button></div></section>
+<section id="help" hidden><div class="col wide"><h2>Commandes</h2><dl><dt>W A S D</dt><dd>Se déplacer (ZQSD sur un clavier AZERTY)</dd><dt>Souris</dt><dd>Viser</dd><dt>Clic gauche</dt><dd>Tirer</dd><dt>Clic droit</dt><dd>Viser avec précision</dd><dt>Espace</dt><dd>Sauter</dd><dt>Maj</dt><dd>Courir</dd><dt>C</dt><dd>S'accroupir</dd><dt>F</dt><dd>Corps à corps</dd><dt>G ou Q</dt><dd>Grenade</dd><dt>R</dt><dd>Recharger</dd><dt>E</dt><dd>Interagir</dd><dt>1 2 3, molette</dt><dd>Changer d'arme</dd><dt>Échap ou P</dt><dd>Pause</dd></dl><button data-back class="main">Retour</button></div></section>
+<section id="settings" hidden><div class="col wide"><h2>Réglages</h2>
+  <label class="row">Sensibilité<input id="o-sens" type="range" min="0.2" max="3" step="0.05"><output id="v-sens"></output></label><label class="row">Champ de vision<input id="o-fov" type="range" min="60" max="105" step="1"><output id="v-fov"></output></label><label class="row">Volume général<input id="o-volume" type="range" min="0" max="1" step="0.05"><output id="v-volume"></output></label><label class="row">Musique<input id="o-music" type="range" min="0" max="1" step="0.05"><output id="v-music"></output></label><label class="row">Qualité graphique<select id="o-quality"><option value="basse">Basse</option><option value="moyenne">Moyenne</option><option value="haute">Haute</option></select></label><label class="row">Inverser l'axe vertical<input id="o-invert" type="checkbox"></label><button data-back class="main">Retour</button></div></section>
+<section id="end" hidden><div class="col wide"><h2>Le silence, enfin</h2><p class="lead">Le Bourdon est en morceaux. Odile a rouvert les volets de la coupole : on voit le lever du jour.</p><dl><dt>Temps</dt><dd id="e-time"></dd><dt>Score</dt><dd id="e-score"></dd><dt>Machines brisées</dt><dd id="e-kills"></dd><dt>Précision</dt><dd id="e-acc"></dd><dt>Reprises</dt><dd id="e-deaths"></dd><dt>Difficulté</dt><dd id="e-diff"></dd><dt>Meilleur temps</dt><dd id="e-best"></dd></dl><button id="b-again" class="main">Rejouer</button><button id="b-menu">Menu</button></div></section>
+<div id="nogl" hidden>Ce navigateur n'affiche pas la 3D (WebGL). Active l'accélération matérielle ou essaie Edge ou Chrome.</div>
+<script>/*JS*/</script></body></html>
