@@ -73,3 +73,7 @@ Contrôles : `node tests/play.mjs normal complet` fait jouer le robot du début 
 Créé par [Mo3Tech](https://github.com/Mo3Tech) avec [Claude Code](https://claude.com/claude-code), sur [Three.js](https://threejs.org) (licence MIT).
 
 Le rythme de combat s'inspire de *Halo 3*. L'univers, les machines et le code sont originaux ; ce projet n'a aucun lien avec Microsoft ni Halo Studios.
+
+## Licence
+
+[MIT](LICENSE). Le code est réutilisable librement, à condition de conserver la mention de droit d'auteur.

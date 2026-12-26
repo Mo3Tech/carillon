@@ -129,3 +129,7 @@ The browser tests use Playwright (`npx playwright install chromium`) and were wr
 Built by [Mo3Tech](https://github.com/Mo3Tech) with [Claude Code](https://claude.com/claude-code), on [Three.js](https://threejs.org) (MIT license).
 
 The combat rhythm (recharging shield, grenades, melee, a few well-matched weapons) is inspired by *Halo 3*. The world, characters, machines and code are original. This project has no link with Microsoft or Halo Studios.
+
+## License
+
+[MIT](LICENSE). Reuse the code freely, and keep the copyright notice.
