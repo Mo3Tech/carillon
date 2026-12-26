@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.jpg" alt="The Bourdon, a giant porcelain bell machine, hovers over a ring of light between dark stone pillars. Title: Carillon, silence the bells of a salt moon.">
+  <a href="https://mo3tech.github.io/carillon/"><img src="docs/hero.jpg" alt="The Bourdon, a giant porcelain bell machine, hovers over a ring of light between dark stone pillars. Title: Carillon, silence the bells of a salt moon."></a>
 </p>
 
 <p align="center">
@@ -12,8 +12,10 @@
   <img src="https://img.shields.io/badge/asset_files-0-2f8f96" alt="Zero asset files">
 </p>
 
+<h3 align="center"><a href="https://mo3tech.github.io/carillon/">▶ Play in your browser</a></h3>
+
 <p align="center">
-  <a href="#play">Play</a> ·
+  <a href="#play">Controls</a> ·
   <a href="#the-machines">Machines</a> ·
   <a href="#how-its-made">How it's made</a> ·
   <a href="#development">Development</a> ·
@@ -31,10 +33,12 @@ One run takes about ten minutes.
 
 ## Play
 
-1. Download [`dist/carillon.html`](dist/carillon.html) (use the *Download raw file* button).
-2. Double-click it. Chrome or Edge, on a computer with a mouse.
+**[Play online](https://mo3tech.github.io/carillon/)** in Chrome or Edge, on a computer with a mouse.
 
-There is no install, no server and no connection needed.
+To keep a copy that works offline:
+
+1. Download [`dist/carillon.html`](dist/carillon.html) (use the *Download raw file* button).
+2. Double-click it. There is nothing to install.
 
 | Key | Action |
 |---|---|

@@ -6,6 +6,8 @@
   <b>Un FPS de science-fiction complet dans un seul fichier HTML. Textures, modèles et sons sont générés par le code.</b>
 </p>
 
+<h3 align="center"><a href="https://mo3tech.github.io/carillon/">▶ Jouer dans le navigateur</a></h3>
+
 <p align="center"><a href="README.md">English</a></p>
 
 Tu es une plongeuse de maintenance, échouée sur une lune de sel. Les cloches de la colonie se sont réveillées, et il leur a poussé des pattes. Traverse cinq zones, brise les machines de porcelaine et arrête le **Bourdon** avant sa dernière sonnerie.
@@ -19,10 +21,12 @@ Une partie dure environ dix minutes.
 
 ## Jouer
 
-1. Télécharge [`dist/carillon.html`](dist/carillon.html) (bouton *Download raw file*).
-2. Double-clique dessus, avec Chrome ou Edge, sur un ordinateur muni d'une souris.
+**[Jouer en ligne](https://mo3tech.github.io/carillon/)** avec Chrome ou Edge, sur un ordinateur muni d'une souris.
 
-Aucune installation, aucun serveur ni connexion.
+Pour garder une copie hors ligne :
+
+1. Télécharge [`dist/carillon.html`](dist/carillon.html) (bouton *Download raw file*).
+2. Double-clique dessus. Aucune installation.
 
 | Touche | Action |
 |---|---|
