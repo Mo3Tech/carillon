@@ -52,7 +52,9 @@ export class Player {
     }
     if (hitAny) { G.stats.hits++; G.hud.hit(crit, killed); G.audio.play(crit ? 'crit' : 'hit'); }
     this.bloom = Math.min(w.maxBloom, this.bloom + w.bloom); this.kick = 1; this.pitch = Math.min(1.5, this.pitch + w.kick * (1 - this.zoom * 0.4)); this.recoil += w.kick * 0.6; this.yaw += (Math.random() - 0.5) * w.kick * 0.5;
-    this.muzzleT = 0.045; G.fx.flash(muz, [1.6, 1.3, 0.8], this.id === 'rivet' ? 18 : 34); G.fx.burst(muz, 3, [1.6, 1.2, 0.6], { speed: 2, size: 0.05, life: 0.12, dir: F });
+    this.muzzleT = 0.045;
+    // La lumière naît devant le canon : collée à l'arme, elle la surexposerait.
+    const clear = 1 - (this.wall || 0); G.fx.flash(muz.clone().addScaledVector(F, 1.3 * clear), [1.6, 1.3, 0.8], (this.id === 'rivet' ? 9 : 20) * (0.25 + 0.75 * clear)); G.fx.burst(muz, 3, [1.6, 1.2, 0.6], { speed: 2, size: 0.05, life: 0.12, dir: F });
     if (this.id === 'rivet') this.eject(1);
   }
 
@@ -117,7 +119,7 @@ export class Player {
     const fov = lerp(G.opts.fov + (this.sprinting ? 5 : 0), G.opts.fov * this.weapon.zoom, z); if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = lerp(cam.fov, fov, Math.min(1, dt * 18)); cam.updateProjectionMatrix(); }
     for (const [k, m] of Object.entries(this.guns)) m.visible = k === this.id && !(z > 0.8 && k === 'percuteur') && !this.dead;
     this.pose(dt, mv, b, z);
-    const g = this.guns[this.id]; this.muzzle.visible = this.muzzleT > 0 && g.visible; if (this.muzzle.visible) { this.muzzle.position.copy(g.userData.muzzle).multiplyScalar(GUN); this.muzzle.scale.setScalar(1.3 + Math.random() * 1.7); this.muzzle.rotation.z = Math.random() * 3; }
+    const g = this.guns[this.id]; this.muzzle.visible = this.muzzleT > 0 && g.visible; if (this.muzzle.visible) { this.muzzle.position.copy(g.userData.muzzle).multiplyScalar(GUN); this.muzzle.scale.setScalar((this.id === 'rivet' ? 1 : 1.4) * (1 + Math.random() * 0.7)); this.muzzle.rotation.z = Math.random() * 3; }
   }
 }
 export { CY };
