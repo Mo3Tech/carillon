@@ -74,13 +74,14 @@ export class Audio {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const o = this.at(pos); const r = 0.94 + Math.random() * 0.12;
     const S = {
-      rivet: () => { this.hiss({ dur: 0.09, gain: 0.34, freq: 3800 * r, f1: 500 }); this.tone({ type: 'square', f0: 230 * r, f1: 60, dur: 0.07, gain: 0.13, lp: 1400 }); this.hiss({ dur: 0.25, gain: 0.05, freq: 900, out: this.verb }); },
-      percuteur: () => { this.hiss({ dur: 0.2, gain: 0.5, freq: 5200 * r, f1: 260 }); this.tone({ f0: 210, f1: 38, dur: 0.24, gain: 0.5 }); this.tone({ type: 'triangle', f0: 1300 * r, f1: 500, dur: 0.12, gain: 0.08 }); this.hiss({ dur: 0.4, gain: 0.1, freq: 1200, out: this.verb }); },
-      fracas: () => { this.hiss({ dur: 0.32, gain: 0.75, freq: 2600 * r, f1: 130 }); this.tone({ f0: 150, f1: 30, dur: 0.32, gain: 0.7 }); this.hiss({ dur: 0.07, gain: 0.12, freq: 2400, type: 'bandpass', t: this.ctx.currentTime + 0.4 }); },
+      rivet: () => { this.hiss({ dur: 0.09, gain: 0.34, freq: 3800 * r, f1: 500 }); this.tone({ type: 'square', f0: 230 * r, f1: 60, dur: 0.07, gain: 0.13, lp: 1400 }); this.tone({ f0: 135 * r, f1: 42, dur: 0.11, gain: 0.34 }); this.hiss({ dur: 0.25, gain: 0.05, freq: 900, out: this.verb }); },
+      percuteur: () => { this.hiss({ dur: 0.2, gain: 0.5, freq: 5200 * r, f1: 260 }); this.tone({ f0: 210, f1: 38, dur: 0.24, gain: 0.5 }); this.tone({ f0: 95, f1: 26, dur: 0.42, gain: 0.5 }); this.tone({ type: 'triangle', f0: 1300 * r, f1: 500, dur: 0.12, gain: 0.08 }); this.hiss({ dur: 0.4, gain: 0.1, freq: 1200, out: this.verb }); },
+      fracas: () => { this.hiss({ dur: 0.32, gain: 0.75, freq: 2600 * r, f1: 130 }); this.tone({ f0: 150, f1: 30, dur: 0.32, gain: 0.7 }); this.tone({ f0: 80, f1: 24, dur: 0.5, gain: 0.55 }); this.hiss({ dur: 0.07, gain: 0.12, freq: 2400, type: 'bandpass', t: this.ctx.currentTime + 0.4 }); },
       empty: () => this.tone({ type: 'square', f0: 900, f1: 700, dur: 0.03, gain: 0.07 }),
       reload: () => { for (const [d, fr] of [[0, 1500], [0.35, 900], [0.75, 2100]]) this.hiss({ dur: 0.05, gain: 0.16, freq: fr, type: 'bandpass', q: 3, t: this.ctx.currentTime + d }); },
       swap: () => this.hiss({ dur: 0.1, gain: 0.12, freq: 1000, f1: 2600, type: 'bandpass', q: 2 }),
       melee: () => this.hiss({ dur: 0.2, gain: 0.3, freq: 500, f1: 2200, type: 'bandpass', q: 1.5 }),
+      stomp: () => { this.tone({ f0: 72, f1: 28, dur: 0.2, gain: 0.5 }); this.hiss({ dur: 0.1, gain: 0.12, freq: 700 }); },
       thud: () => { this.tone({ f0: 160, f1: 40, dur: 0.16, gain: 0.5 }); this.hiss({ dur: 0.08, gain: 0.25, freq: 1800 }); },
       hit: () => this.tone({ type: 'triangle', f0: 1900 * r, f1: 1500, dur: 0.05, gain: 0.1 }),
       crit: () => { this.tone({ type: 'triangle', f0: 2700, f1: 2300, dur: 0.1, gain: 0.15 }); },

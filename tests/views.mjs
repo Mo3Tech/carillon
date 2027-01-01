@@ -27,7 +27,7 @@ const VIEWS = {
   loinSud: [3, 0, 250, 0, 3.1, 0.2, []],
   // Vues rapprochées : [..., options d'arme ou de boss]
   visee: [0, 4, 6, 0, 0, 0, [['timbre', 4, 16]], { aim: true }],
-  recharge: [1, 6, 68, 0, 0.1, 0, [], { reload: 0.45 }],
+  recharge: [1, 6, 68, 0, 0.1, 0, [], { reload: 0.17 }],
   percuteur: [1, 6, 68, 0, 0.1, 0, [], { gun: 'percuteur' }],
   fracas: [2, 0, 146, 0, 0, 0, [], { gun: 'fracas' }],
   machines: [0, 0, 22, 0, 0, 0.02, [['timbre', -1.6, 26], ['gong', 1.4, 26.5], ['grelot', 0, 25], ['diapason', 3.6, 30]]],

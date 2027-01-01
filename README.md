@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Three.js-0.188-1d1420?logo=threedotjs&logoColor=white" alt="Three.js 0.188">
-  <img src="https://img.shields.io/badge/single_file-794_KB-ff7a45" alt="Single file, 794 KB">
+  <img src="https://img.shields.io/badge/single_file-795_KB-ff7a45" alt="Single file, 795 KB">
   <img src="https://img.shields.io/badge/asset_files-0-2f8f96" alt="Zero asset files">
 </p>
 

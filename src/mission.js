@@ -1,6 +1,7 @@
 // Déroulé de la partie : cinq zones, objectifs, vagues, points de reprise.
 import * as THREE from 'three';
 import { Boss, spawn } from './enemies.js';
+import { BOSS } from './config.js';
 
 const g = 'grelot'; const t = 'timbre'; const o = 'gong'; const d = 'diapason';
 // Vagues : [type, x, s]
@@ -101,7 +102,7 @@ export class Mission {
     }
     if (this.zone === 4) {
       if (this.step === 0 && s > 290) { this.step = 1; this.boss = new Boss(G); this.boss.phase = this.bossPhase || 0; G.enemies.push(this.boss); G.hud.boss('Bourdon'); G.audio.play('toll'); this.say('Sa coque est intacte tant que ses résonateurs chantent. Casse-les, puis vise le battant.'); this.goal('Détruis le Bourdon'); }
-      if (this.boss) { const b = this.boss; this.marker = b.state === 'open' ? b.pos.clone().setY(b.pos.y - 2.3) : null; G.hud.bossHp(b.ratio, b.state === 'open' ? 'Battant exposé' : b.state === 'closed' ? 'Brise les résonateurs' : '', (G.enemies.filter((e) => e.type === 'resonator' && e.alive)).length); if (!b.alive && b.t > 5.5 && !this.over) { this.over = true; const p = b.pos.clone(); G.fx.explosion(p, [2.6, 1.4, 0.6]); G.fx.shatter(p, 120, 3, 16); G.fx.ring(p, 40, [3, 1.6, 0.7], 1.4); G.shake(1); G.audio.play('boom'); G.audio.play('toll'); b.dispose(); G.hud.boss(null); G.win(); } }
+      if (this.boss) { const b = this.boss; this.marker = b.state === 'open' ? b.pos.clone().setY(b.pos.y - 2.3 * BOSS.size) : null; G.hud.bossHp(b.ratio, b.state === 'open' ? 'Battant exposé' : b.state === 'closed' ? 'Brise les résonateurs' : '', (G.enemies.filter((e) => e.type === 'resonator' && e.alive)).length); if (!b.alive && b.t > 5.5 && !this.over) { this.over = true; const p = b.pos.clone(); G.fx.explosion(p, [2.6, 1.4, 0.6]); G.fx.shatter(p, 120, 3, 16); G.fx.ring(p, 40, [3, 1.6, 0.7], 1.4); G.shake(1); G.audio.play('boom'); G.audio.play('toll'); b.dispose(); G.hud.boss(null); G.win(); } }
     }
     // Passage de porte
     if (this.step === 99 && s > [60, 140, 204, 274][this.zone] + 3.5) this.enter(this.zone + 1);

@@ -135,7 +135,7 @@ export class LensPass extends ShaderPass {
             for(int i=0;i<28;i++){ vec3 s=texture2D(tDiffuse,clamp(p,.001,.999)).rgb; rays+=min(max(s-1.05,0.),1.4)*w*(1.-smoothstep(.12,.34,distance(p*vec2(1.6,1.),sun.xy*vec2(1.6,1.)))); w*=.965; p+=stride; }
             c+=rays*vec3(1.,.72,.46)*.026*sun.z; }
           float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.1); c*=mix(vec3(.9,.95,1.1),vec3(1.05,1.,.95),smoothstep(.02,.7,l));
-          vec2 q=vUv-.5; c*=1.-dot(q,q)*.62; gl_FragColor=vec4(c,1.); }`,
+          c*=mix(.91,1.05,smoothstep(0.,.42,l)); vec2 q=vUv-.5; c*=1.-dot(q,q)*.8; gl_FragColor=vec4(c,1.); }`,
     });
     this.camera = camera;
   }

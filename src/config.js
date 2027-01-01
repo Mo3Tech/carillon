@@ -11,11 +11,12 @@ export const WEAPONS = {
   fracas: { name: 'Fracas', kind: 'Fusil à dispersion', damage: 13, crit: 1.3, rate: 1.25, mag: 6, reserve: 30, spread: 0.05, bloom: 0, maxBloom: 0, reload: 2.1, pellets: 10, auto: false, kick: 0.06, zoom: 0.85, range: 32 },
 };
 
+// size : échelle du modèle et de ses volumes d'impact. L'encombrement au sol grandit moins, pour garder les passages.
 export const ENEMIES = {
-  grelot: { name: 'Grelot', hp: 32, shield: 0, speed: 6.6, radius: 0.45, height: 0.95, score: 50 },
-  timbre: { name: 'Timbre', hp: 60, shield: 40, speed: 4.2, radius: 0.5, height: 2, score: 100 },
-  gong: { name: 'Gong', hp: 190, shield: 0, speed: 2.5, radius: 0.8, height: 2.5, score: 250 },
-  diapason: { name: 'Diapason', hp: 60, shield: 0, speed: 3.6, radius: 0.6, height: 1.6, score: 150, fly: true },
+  grelot: { name: 'Grelot', hp: 32, shield: 0, speed: 6.6, radius: 0.45, height: 0.95, score: 50, size: 1.35 },
+  timbre: { name: 'Timbre', hp: 60, shield: 40, speed: 4.2, radius: 0.5, height: 2, score: 100, size: 1.35 },
+  gong: { name: 'Gong', hp: 190, shield: 0, speed: 2.5, radius: 0.8, height: 2.5, score: 250, size: 1.35 },
+  diapason: { name: 'Diapason', hp: 60, shield: 0, speed: 3.6, radius: 0.6, height: 1.6, score: 150, fly: true, size: 1.35 },
 };
 
 export const DIFFICULTY = {
@@ -24,4 +25,4 @@ export const DIFFICULTY = {
   difficile: { label: 'Difficile', damage: 1.55, tokens: 5, hp: 1.2 },
 };
 
-export const BOSS = { phases: 3, phaseHp: 780, resonatorHp: 170, openTime: 17 };
+export const BOSS = { phases: 3, phaseHp: 780, resonatorHp: 170, openTime: 17, size: 1.25, resonatorSize: 1.2 };

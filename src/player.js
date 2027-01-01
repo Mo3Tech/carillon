@@ -5,12 +5,14 @@ import { makeGun } from './models.js';
 const CY = [0.4, 1.9, 2.1]; const V = new THREE.Vector3(); const F = new THREE.Vector3(); const R = new THREE.Vector3(); const U = new THREE.Vector3();
 const lerp = (a, b, t) => a + (b - a) * t;
 
+const GUN = 0.9; // échelle des armes en main ; la largeur est encore accentuée
+
 export class Player {
   constructor(G) {
     this.G = G; this.pos = new THREE.Vector3(0, 0, -8); this.vel = new THREE.Vector3(); this.eyePos = new THREE.Vector3(0, C.eye, -8); this.radius = C.radius; this.height = C.height; this.yaw = 0; this.pitch = 0;
     this.input = { f: 0, r: 0, jump: false, sprint: false, crouch: false, fire: false, aim: false }; this.eyeH = C.eye; this.smoothY = 0; this.bob = 0; this.kick = 0; this.recoil = 0; this.sway = { x: 0, y: 0 }; this.zoom = 0; this.drop = 0;
     this.owned = ['rivet']; this.ammo = {}; for (const [k, w] of Object.entries(WEAPONS)) this.ammo[k] = { mag: w.mag, reserve: w.reserve }; this.id = 'rivet';
-    this.holder = new THREE.Group(); G.camera.add(this.holder); this.guns = {}; for (const k of Object.keys(WEAPONS)) { const m = makeGun(k); m.scale.setScalar(0.62); m.visible = false; m.traverse((o) => o.layers.set(1)); this.holder.add(m); this.guns[k] = m; }
+    this.holder = new THREE.Group(); G.camera.add(this.holder); this.guns = {}; for (const k of Object.keys(WEAPONS)) { const m = makeGun(k); m.scale.set(GUN * 1.2, GUN, GUN); m.visible = false; m.traverse((o) => o.layers.set(1)); this.holder.add(m); this.guns[k] = m; }
     this.muzzle = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.4, 1.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); this.muzzle.layers.set(1); this.holder.add(this.muzzle); this.revive(this.pos, 0);
   }
 
@@ -42,7 +44,7 @@ export class Player {
   fire() {
     const { G } = this; const w = this.weapon; const a = this.ammo[this.id]; if (this.cool > 0 || this.swap > 0 || this.reloading > 0 || this.meleeT > 0) return;
     if (a.mag <= 0) { if (a.reserve) this.reload(); else { this.cool = 0.3; G.audio.play('empty'); const o = this.owned.find((k) => this.ammo[k].mag + this.ammo[k].reserve > 0); if (o) this.select(o); } return; }
-    a.mag--; this.cool = 1 / w.rate; G.stats.shots++; G.audio.play(this.id); this.dir(F); R.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); U.crossVectors(R, F);
+    a.mag--; this.cool = 1 / w.rate; G.stats.shots++; G.audio.play(this.id); G.shake({ rivet: 0.06, percuteur: 0.24, fracas: 0.36 }[this.id]); this.dir(F); R.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); U.crossVectors(R, F);
     const g = this.guns[this.id]; const muz = g.localToWorld(g.userData.muzzle.clone()); const spread = (w.spread + this.bloom) * lerp(1, 0.45, this.zoom) * (this.grounded ? 1 : 1.4); let hitAny = false; let crit = false; let killed = false;
     for (let i = 0; i < w.pellets; i++) {
       const q = Math.sqrt(Math.random()) * spread; const th = Math.random() * 6.283; const d = F.clone().addScaledVector(R, Math.cos(th) * q).addScaledVector(U, Math.sin(th) * q).normalize();
@@ -50,7 +52,7 @@ export class Player {
     }
     if (hitAny) { G.stats.hits++; G.hud.hit(crit, killed); G.audio.play(crit ? 'crit' : 'hit'); }
     this.bloom = Math.min(w.maxBloom, this.bloom + w.bloom); this.kick = 1; this.pitch = Math.min(1.5, this.pitch + w.kick * (1 - this.zoom * 0.4)); this.recoil += w.kick * 0.6; this.yaw += (Math.random() - 0.5) * w.kick * 0.5;
-    this.muzzleT = 0.045; G.fx.flash(muz, [1.6, 1.3, 0.8], 14); G.fx.burst(muz, 3, [1.6, 1.2, 0.6], { speed: 2, size: 0.05, life: 0.12, dir: F });
+    this.muzzleT = 0.045; G.fx.flash(muz, [1.6, 1.3, 0.8], this.id === 'rivet' ? 18 : 34); G.fx.burst(muz, 3, [1.6, 1.2, 0.6], { speed: 2, size: 0.05, life: 0.12, dir: F });
     if (this.id === 'rivet') this.eject(1);
   }
 
@@ -96,8 +98,10 @@ export class Player {
     const run = this.runT; const breath = Math.sin(G.time * 1.5) * hip; const ml = this.meleeT > 0.2 ? Math.sin((0.5 - this.meleeT) / 0.3 * Math.PI) : 0; const swap = (this.swap / 0.4) ** 2 * 0.4;
     // t : avancement du rechargement. Inclinaison, chargeur retiré, chargeur neuf, culasse.
     const t = this.reloading > 0 ? 1 - this.reloading / w.reload : 0; const tilt = this.reloading > 0 ? soft(0, 0.16, t) * (1 - soft(0.86, 1, t)) : 0; const bolt = arc(0.76, 0.92, t); const click = arc(0.58, 0.68, t);
-    h.position.set(lerp(0.17, 0, z) + Math.cos(b) * (0.01 + run * 0.022) * mv * hip + this.sway.x - ml * 0.12 - tilt * 0.035, lerp(-0.155, -0.088, z) - Math.abs(Math.sin(b)) * (0.01 + run * 0.014) * mv * hip + breath * 0.0022 + this.sway.y - swap * 0.6 - run * 0.035 - this.throwT * 0.12 - this.lift * 0.022 * hip - this.drop * 0.25 + tilt * 0.03 + click * 0.012, -0.33 + this.kick * 0.055 - ml * 0.25 + bolt * 0.012);
-    h.rotation.set(this.kick * 0.07 - swap * 1.3 + tilt * 0.24 - run * 0.25 + this.sway.y * 1.6 + this.lift * 0.06 * hip + breath * 0.003 + click * 0.05, lerp(0.025, 0, z) + run * 0.55 + ml * 0.9 - this.sway.x * 2.2 + tilt * 0.2, tilt * -0.5 + ml * 0.5 - this.tilt * 0.035 * hip + Math.cos(b) * 0.014 * mv * hip + this.kick * (this.id === 'fracas' ? 0.03 : 0.008));
+    // Arme longue : elle recule et s'abaisse devant un obstacle au lieu de le traverser.
+    const ahead = G.phys.ray(this.eyePos, this.dir(F), 1.7); this.wall = lerp(this.wall || 0, ahead ? 1 - ahead.t / 1.7 : 0, ease(14));
+    h.position.set(lerp(0.27, 0, z) + Math.cos(b) * (0.01 + run * 0.022) * mv * hip + this.sway.x - ml * 0.12 - tilt * 0.035, lerp(-0.165, -0.142 * GUN, z) - Math.abs(Math.sin(b)) * (0.01 + run * 0.014) * mv * hip + breath * 0.0022 + this.sway.y - swap * 0.6 - run * 0.035 - this.throwT * 0.12 - this.lift * 0.022 * hip - this.drop * 0.25 + tilt * 0.03 + click * 0.012, lerp(-0.56, -0.42, z) + this.kick * (this.id === 'rivet' ? 0.06 : 0.11) - ml * 0.25 + bolt * 0.012);
+    h.position.z += this.wall * lerp(0.75, 0.35, z); h.position.y -= this.wall * 0.1 * hip; h.rotation.set(this.kick * (this.id === 'rivet' ? 0.07 : 0.13) - swap * 1.3 + tilt * 0.24 - run * 0.25 + this.sway.y * 1.6 + this.lift * 0.06 * hip + breath * 0.003 + click * 0.05, lerp(0.05, 0, z) + run * 0.55 + ml * 0.9 - this.sway.x * 2.2 + tilt * 0.2, -0.2 * hip * (1 - run) + tilt * -0.35 + ml * 0.5 - this.tilt * 0.035 * hip + Math.cos(b) * 0.014 * mv * hip + this.kick * (this.id === 'fracas' ? 0.03 : 0.008));
     // Main gauche : quitte le fût, descend chercher le chargeur, le remet, revient.
     const left = u.left; const rest = left.userData.rest; left.position.copy(rest); const reach = this.reloading > 0 ? soft(0.08, 0.2, t) * (1 - soft(0.7, 0.86, t)) : 0;
     if (u.mag) { const away = this.reloading > 0 ? soft(0.2, 0.36, t) * (1 - soft(0.44, 0.6, t)) : 0; u.mag.position.set(-away * 0.08, -away * 0.34, away * 0.07); u.mag.rotation.x = away * 0.5; left.position.x -= reach * 0.01 + away * 0.08; left.position.y = lerp(rest.y, -0.2, reach) - away * 0.34; left.position.z = lerp(rest.z, -0.05, reach) + away * 0.07; } else { const load = Math.abs(Math.sin(t * Math.PI * 4)); left.position.y = lerp(rest.y, -0.11, reach) - reach * load * 0.13; left.position.z = lerp(rest.z, -0.06, reach); }
@@ -113,7 +117,7 @@ export class Player {
     const fov = lerp(G.opts.fov + (this.sprinting ? 5 : 0), G.opts.fov * this.weapon.zoom, z); if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = lerp(cam.fov, fov, Math.min(1, dt * 18)); cam.updateProjectionMatrix(); }
     for (const [k, m] of Object.entries(this.guns)) m.visible = k === this.id && !(z > 0.8 && k === 'percuteur') && !this.dead;
     this.pose(dt, mv, b, z);
-    const g = this.guns[this.id]; this.muzzle.visible = this.muzzleT > 0 && g.visible; if (this.muzzle.visible) { this.muzzle.position.copy(g.userData.muzzle).multiplyScalar(0.62); this.muzzle.scale.setScalar(0.7 + Math.random() * 1.2); this.muzzle.rotation.z = Math.random() * 3; }
+    const g = this.guns[this.id]; this.muzzle.visible = this.muzzleT > 0 && g.visible; if (this.muzzle.visible) { this.muzzle.position.copy(g.userData.muzzle).multiplyScalar(GUN); this.muzzle.scale.setScalar(1.3 + Math.random() * 1.7); this.muzzle.rotation.z = Math.random() * 3; }
   }
 }
 export { CY };

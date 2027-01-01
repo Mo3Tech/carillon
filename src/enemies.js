@@ -21,8 +21,8 @@ export function raySphere(o, d, cx, cy, cz, r) {
 
 class Enemy {
   constructor(G, type, x, z) {
-    const c = type === 'resonator' ? { name: 'Résonateur', hp: BOSS.resonatorHp, shield: 0, speed: 0, radius: 0.9, height: 2.6, score: 150 } : ENEMIES[type];
-    Object.assign(this, { G, type, c, radius: c.radius, height: c.height, hp: c.hp * G.diff.hp, shield: c.shield * G.diff.hp, alive: true, grounded: false });
+    const c = type === 'resonator' ? { name: 'Résonateur', hp: BOSS.resonatorHp, shield: 0, speed: 0, radius: 0.9, height: 2.6, score: 150, size: BOSS.resonatorSize } : ENEMIES[type];
+    Object.assign(this, { G, type, c, size: c.size, radius: c.radius * (1 + (c.size - 1) * 0.4), height: c.height * c.size, hp: c.hp * G.diff.hp, shield: c.shield * G.diff.hp, alive: true, grounded: false });
     this.maxShield = this.shield; this.pos = new THREE.Vector3(x, 0, z); this.vel = new THREE.Vector3(); this.yaw = Math.random() * 6; this.age = 0;
     this.model = type === 'resonator' ? makeResonator() : makeModel(type); G.scene.add(this.model);
     this.think = Math.random() * 0.2; this.strafe = Math.random() < 0.5 ? 1 : -1; this.strafeT = rand(1, 2.5); this.cool = rand(1.2, 2.6); this.state = 'idle'; this.t = 0; this.flash = 0; this.stagger = 0; this.los = false; this.lastHit = -9; this.phase = Math.random() * 6;
@@ -31,12 +31,12 @@ class Enemy {
     if (this.spawnT) { G.audio.play('spawn', this.pos); G.fx.ring(V.set(x, 0.1, z), 2, AMBER, 0.7); for (let i = 0; i < 16; i++) G.fx.spark(x + rand(-0.5, 0.5), rand(0, 5), z + rand(-0.5, 0.5), 0, -4, 0, AMBER, 0.12, 0.7); }
   }
 
-  eye(out) { return out.set(this.pos.x, this.pos.y + (this.c.fly ? 0.1 : this.height * 0.65), this.pos.z); }
+  eye(out) { return out.set(this.pos.x, this.pos.y + (this.c.fly ? 0.1 * this.size : this.height * 0.65), this.pos.z); }
 
   // Renvoie {t, crit, block} pour un rayon.
   hit(o, d) {
     let best = null;
-    for (const [y, r, crit] of PARTS[this.type]) { const t = raySphere(o, d, this.pos.x, this.pos.y + y, this.pos.z, r); if (t >= 0 && (!best || t < best.t - (crit ? 0.35 : 0))) best = { t, crit }; }
+    for (const [y, r, crit] of PARTS[this.type]) { const t = raySphere(o, d, this.pos.x, this.pos.y + y * this.size, this.pos.z, r * this.size); if (t >= 0 && (!best || t < best.t - (crit ? 0.35 : 0))) best = { t, crit }; }
     if (best && this.type === 'gong' && !best.crit) {
       const front = d.x * -Math.sin(this.yaw) + d.z * -Math.cos(this.yaw);
       if (front < -0.3 && this.stagger <= 0) best.block = true; else if (front > 0.4) best.crit = true;
@@ -86,7 +86,7 @@ class Enemy {
     const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
     const k = Math.min(1, dt * (this.grounded || this.c.fly ? 7 : 0.6)); this.vel.x += (mx * sp - this.vel.x) * k; this.vel.z += (mz * sp - this.vel.z) * k;
     if (this.c.fly) {
-      const roof = this.pos.z < -140 && this.pos.z > -204 ? 4 : 99; this.vel.y = (Math.min(this.alt, roof) + Math.sin(this.age * 1.6 + this.phase) * 0.5 - this.pos.y) * 1.5;
+      const roof = this.pos.z < -140 && this.pos.z > -204 ? 3.4 : 99; this.vel.y = (Math.min(this.alt, roof) + Math.sin(this.age * 1.6 + this.phase) * 0.5 - this.pos.y) * 1.5;
       const y = this.pos.y; this.pos.y -= 0.7; G.phys.move(this, dt); if (this.pos.y < y - 2.5) this.pos.y = y; this.pos.y += 0.7;
     } else { this.vel.y -= 16 * dt; G.phys.move(this, dt); }
     // Filet de sécurité : une machine coincée hors de vue est replacée à côté.
@@ -143,7 +143,7 @@ class Enemy {
   take() { if (this.G.tokens >= this.G.diff.tokens) return false; this.G.tokens++; this.token = true; return true; }
 
   shootAt(speed, dmg, spread, r, splash = 0) {
-    const { G } = this; const P = G.player; const o = this.eye(new THREE.Vector3()); const f = this.radius + 0.25; o.x -= Math.sin(this.yaw) * f; o.z -= Math.cos(this.yaw) * f;
+    const { G } = this; const P = G.player; const o = this.eye(new THREE.Vector3()); const f = this.c.radius * this.size + 0.25; o.x -= Math.sin(this.yaw) * f; o.z -= Math.cos(this.yaw) * f;
     const t = o.distanceTo(P.eyePos) / speed; const v = P.eyePos.clone().setY(P.eyePos.y - 0.4).add(V.set(P.vel.x, 0, P.vel.z).multiplyScalar(t * 0.45)).sub(o).normalize();
     v.x += rand(-spread, spread); v.y += rand(-spread, spread); v.z += rand(-spread, spread); G.bolt(o, v.normalize().multiplyScalar(speed), { dmg, r, splash, from: this.pos.clone() }); G.fx.burst(o, 5, AMBER, { speed: 2, life: 0.15 }); this.recoil = splash ? 1.6 : 1;
   }
@@ -151,7 +151,7 @@ class Enemy {
   // Présentation seule : aucune valeur de jeu n'est modifiée ici.
   animate(dt) {
     const u = this.model.userData; const m = this.model; const { G } = this; const ease = (k) => Math.min(1, dt * k);
-    m.position.copy(this.pos); m.rotation.y = this.yaw; const s = this.spawnT > 0 ? 1 - this.spawnT / 0.8 : 1; const pop = s < 1 ? 1 - (1 - s) ** 3 + Math.sin(s * Math.PI) * 0.14 : 1; m.scale.set(pop, Math.max(0.01, pop * (1 + (1 - s) * 0.9)), pop);
+    m.position.copy(this.pos); m.rotation.y = this.yaw; const s = this.spawnT > 0 ? 1 - this.spawnT / 0.8 : 1; const pop = s < 1 ? 1 - (1 - s) ** 3 + Math.sin(s * Math.PI) * 0.14 : 1; m.scale.set(pop, Math.max(0.01, pop * (1 + (1 - s) * 0.9)), pop).multiplyScalar(this.size);
     const winding = this.state === 'aim' || this.state === 'wind'; const heat = this.flash * 3 + (winding ? 1.5 + this.t * 3 : 0); u.core.color.setRGB(3 + heat, 1.15 + heat * 0.7, 0.3 + heat * 0.5);
     if (u.aura) { const k = Math.min(2.4, 0.8 + heat * 0.32 + Math.sin(this.age * 5 + this.phase) * 0.06); u.aura.material.color.setRGB(0.75 * k, 0.28 * k, 0.07 * k); u.aura.scale.setScalar(u.aura.userData.size * (0.9 + k * 0.16)); }
     const sin = Math.sin(this.yaw); const cos = Math.cos(this.yaw); const fwd = -(this.vel.x * sin + this.vel.z * cos); const side = this.vel.x * cos - this.vel.z * sin; const sp = Math.hypot(this.vel.x, this.vel.z); const before = this.phase; this.phase += sp * dt * 2.4;
@@ -165,12 +165,12 @@ class Enemy {
     if (u.body && !this.c.fly) {
       const heavy = this.type === 'gong'; const stun = this.stagger > 0; u.body.rotation.x += ((stun ? 0.42 : -this.lean * (heavy ? 0.055 : 0.04)) + this.recoil * 0.16 + jolt * 2 - u.body.rotation.x) * ease(12); u.body.rotation.z = Math.sin(this.phase) * (heavy ? 0.085 : 0.05) - this.roll * 0.035 + (stun ? Math.sin(this.age * 38) * 0.05 : 0); u.body.rotation.y = heavy ? Math.sin(this.phase) * 0.09 : Math.sin(this.age * 1.3 + this.strafe) * 0.07 * (this.state === 'idle' ? 1 : 0);
       u.body.position.y = (heavy ? 1.3 : 1.02) + Math.abs(Math.sin(this.phase)) * (heavy ? 0.09 : 0.06) + Math.sin(this.age * 2.2) * 0.012; u.body.position.z = this.recoil * 0.12;
-      if (heavy && Math.floor(before / Math.PI) !== Math.floor(this.phase / Math.PI) && this.grounded) G.fx.dust(this.pos, 4, 1.1, 0.8);
+      if (heavy && Math.floor(before / Math.PI) !== Math.floor(this.phase / Math.PI) && this.grounded) { G.fx.dust(this.pos, 8, 1.7, 1.2); const near = this.pos.distanceTo(G.player.pos); if (near < 16) { G.shake(0.1 * (1 - near / 16)); G.audio.play('stomp', this.pos); } }
     }
     if (u.gun) { u.gun.position.z = -0.05 + this.recoil * 0.16; u.gun.rotation.x = this.state === 'aim' ? -0.05 : Math.sin(this.age * 1.7) * 0.05; }
     if (this.c.fly) {
       u.body.rotation.x += (-this.lean * 0.07 + this.recoil * 0.3 - u.body.rotation.x) * ease(8); u.body.rotation.z = Math.sin(this.age * 2) * 0.1 - this.roll * 0.07; u.body.rotation.y = this.state === 'aim' ? 0 : Math.sin(this.age) * 0.5; const buzz = this.state === 'aim' ? 0.05 + this.t * 0.03 : 0.012; u.tines.forEach((t, i) => { t.rotation.z = Math.sin(this.age * 70) * buzz * (i ? 1 : -1); });
-      u.gyro.rotation.y += dt * (this.state === 'aim' ? 14 : 2.5); u.gyro.rotation.x = Math.sin(this.age * 1.1) * 0.35; if (Math.random() < dt * 14) G.fx.spark(this.pos.x, this.pos.y - 1.05, this.pos.z, rand(-0.3, 0.3), -1.2, rand(-0.3, 0.3), AMBER, 0.09, 0.6);
+      u.gyro.rotation.y += dt * (this.state === 'aim' ? 14 : 2.5); u.gyro.rotation.x = Math.sin(this.age * 1.1) * 0.35; if (Math.random() < dt * 14) G.fx.spark(this.pos.x, this.pos.y - 1.05 * this.size, this.pos.z, rand(-0.3, 0.3), -1.2, rand(-0.3, 0.3), AMBER, 0.09, 0.6);
     }
     // Pas : la patte levée avance, celle au sol pousse vers l'arrière.
     u.legs?.forEach((l, i) => { const k = Math.min(1, sp / 1.5); if (this.type === 'gong') { l.rotation.x = Math.sin(this.phase + i * Math.PI) * 0.45 * k; l.position.y = 1 + Math.max(0, Math.cos(this.phase + i * Math.PI)) * 0.13 * k; } else { const q = this.phase * 1.4 + i * 2.094; l.rotation.z = Math.sin(q) * 0.16 * k; l.position.y = 1.02 + Math.max(0, Math.cos(q)) * 0.2 * k; l.position.x = l.userData.x ??= l.position.x; } });
@@ -182,15 +182,15 @@ class Enemy {
 
 export class Boss {
   constructor(G) {
-    this.G = G; this.type = 'boss'; this.c = { name: 'Bourdon', score: 3000 }; this.model = makeBoss(); G.scene.add(this.model); this.center = G.world.arena.clone(); this.pos = this.center.clone().setY(22); this.height = 6; this.radius = 3.4; this.vel = new THREE.Vector3();
+    this.G = G; this.type = 'boss'; this.c = { name: 'Bourdon', score: 3000 }; this.model = makeBoss(); G.scene.add(this.model); this.center = G.world.arena.clone(); this.pos = this.center.clone().setY(22); this.height = 6 * BOSS.size; this.radius = 3.4 * BOSS.size; this.model.scale.setScalar(BOSS.size); this.vel = new THREE.Vector3();
     this.phase = 0; this.max = BOSS.phaseHp * G.diff.hp; this.hp = this.max; this.alive = true; this.state = 'arrive'; this.t = 0; this.attack = 3; this.kind = 0; this.flash = 0; this.waves = []; this.yaw = 0; this.age = 0; this.bloom = 0;
   }
 
   get ratio() { return Math.max(0, (BOSS.phases - 1 - this.phase + this.hp / this.max) / BOSS.phases); }
-  eye(out) { return out.copy(this.pos).setY(this.pos.y - 2.2); }
+  eye(out) { return out.copy(this.pos).setY(this.pos.y - 2.2 * BOSS.size); }
 
   hit(o, d) {
-    const c = raySphere(o, d, this.pos.x, this.pos.y - 2.3, this.pos.z, 1.35); const b = raySphere(o, d, this.pos.x, this.pos.y + 0.6, this.pos.z, 3); const open = this.state === 'open';
+    const c = raySphere(o, d, this.pos.x, this.pos.y - 2.3 * BOSS.size, this.pos.z, 1.35 * BOSS.size); const b = raySphere(o, d, this.pos.x, this.pos.y + 0.6 * BOSS.size, this.pos.z, 3 * BOSS.size); const open = this.state === 'open';
     if (open && c >= 0 && (b < 0 || c < b + 1)) return { t: c, crit: true }; const t = b >= 0 ? b : c; return t >= 0 ? { t, crit: false, block: !open } : null;
   }
 
@@ -212,7 +212,7 @@ export class Boss {
     if (this.state === 'arrive' && this.t > 4) this.close();
     if (this.state === 'closed' && !G.enemies.some((e) => e.type === 'resonator' && e.alive)) { this.state = 'open'; this.t = 0; this.attack = 2.4; G.audio.play('bigcrack'); G.mission.say('Il est exposé. Vise le battant !'); }
     if (open && this.t > BOSS.openTime) { G.mission.say('Il se referme. Brise les nouveaux résonateurs.'); this.close(); }
-    const y = this.state === 'dying' ? 5.5 - Math.min(2, this.t * 0.4) : open ? 5.2 : 8.6; this.pos.y += (y - this.pos.y) * Math.min(1, dt * 1.6);
+    const y = this.state === 'dying' ? 5.5 - Math.min(2, this.t * 0.4) : open ? 5.8 : 9.6; this.pos.y += (y - this.pos.y) * Math.min(1, dt * 1.6);
     this.pos.x = this.center.x + Math.sin(this.age * 0.35) * 5; this.pos.z = this.center.z + Math.cos(this.age * 0.27) * 4;
     if (this.state === 'open' || this.state === 'closed') { this.attack -= dt; if (this.attack < 0 && !P.dead) this.strike(); }
     // Ondes de choc au sol : on les saute.
