@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { PLAYER as C, WEAPONS } from './config.js';
 import { makeGun } from './models.js';
+import { armor } from './guns.js';
+import { absorb, recover } from './vitals.js';
 
 const CY = [0.4, 1.9, 2.1]; const V = new THREE.Vector3(); const F = new THREE.Vector3(); const R = new THREE.Vector3(); const U = new THREE.Vector3();
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -19,7 +21,7 @@ export class Player {
   get weapon() { return WEAPONS[this.id]; }
 
   revive(p, yaw) {
-    this.pos.copy(p); this.vel.set(0, 0, 0); this.yaw = yaw; this.pitch = 0; this.shield = C.shield; this.health = C.health; this.dead = false; this.lastHurt = -99; this.cool = 0; this.reloading = 0; this.swap = 0.4; this.meleeT = 0; this.throwT = 0; this.bloom = 0; this.grounded = true; this.smoothY = p.y; this.grenades = Math.max(this.grenades ?? C.grenades, 2); this.airT = 0; this.updateEye(0);
+    this.pos.copy(p); this.vel.set(0, 0, 0); this.yaw = yaw; this.pitch = 0; this.shield = C.shield; this.health = C.health; this.dead = false; this.lastHurt = -99; this.surge = 0; this.charging = false; this.G.audio.stopCharge(); this.cool = 0; this.reloading = 0; this.swap = 0.4; this.meleeT = 0; this.throwT = 0; this.bloom = 0; this.grounded = true; this.smoothY = p.y; this.grenades = Math.max(this.grenades ?? C.grenades, 2); this.airT = 0; this.updateEye(0);
   }
 
   give(id) { if (!this.owned.includes(id)) this.owned.push(id); this.ammo[id] = { mag: WEAPONS[id].mag, reserve: WEAPONS[id].reserve }; this.select(id); this.G.hud.toast(`${WEAPONS[id].name}, ${WEAPONS[id].kind.toLowerCase()}`); }
@@ -28,12 +30,12 @@ export class Player {
 
   resupply(full) {
     for (const k of this.owned) { const a = this.ammo[k]; const w = WEAPONS[k]; a.reserve = Math.min(w.reserve, a.reserve + Math.ceil(w.reserve * (full ? 1 : 0.14))); }
-    if (full) { this.grenades = C.grenades; this.health = C.health; } else if (Math.random() < 0.35) this.grenades = Math.min(C.grenades, this.grenades + 1);
+    if (full) { this.grenades = C.grenades; } else if (Math.random() < 0.35) this.grenades = Math.min(C.grenades, this.grenades + 1);
   }
 
   hurt(n, from) {
-    const { G } = this; if (this.dead || G.mission.over || G.god) return; n *= G.diff.damage * Math.max(0.55, 1 - 0.12 * G.mission.fails); this.lastHurt = G.time; const had = this.shield > 0; const s = Math.min(this.shield, n); this.shield -= s; this.health -= (n - s) * 0.8; G.stats.taken += n;
-    G.audio.play(had && this.shield <= 0 ? 'shieldDown' : 'hurt'); G.shake(Math.min(0.4, n * 0.008)); G.hud.damage(from, this, had && this.shield > 0);
+    const { G } = this; if (this.dead || G.mission.over || G.god) return; n *= C.damageScale * G.diff.damage * Math.max(0.55, 1 - 0.12 * G.mission.fails); this.lastHurt = G.time; const had = this.shield > 0; const broke = absorb(this, n); G.stats.taken += n; this.surge = broke ? 1.1 : had ? Math.max(this.surge, 0.4) : this.surge; G.audio.stopCharge();
+    G.audio.play(broke ? 'shieldDown' : had ? 'shieldHit' : 'hurt'); G.shake(Math.min(0.4, n * 0.016)); G.hud.damage(from, this, had, broke);
     if (this.health <= 0) { this.health = 0; this.dead = true; this.deadT = 0; G.stats.deaths++; G.audio.play('death'); G.hud.dead(true); }
   }
 
@@ -64,7 +66,7 @@ export class Player {
   melee() {
     if (this.meleeT > 0 || this.dead) return; const { G } = this; this.meleeT = 0.5; this.reloading = 0; G.audio.play('melee'); this.dir(F); let best = null; let bd = 3.3;
     for (const e of G.enemies) { if (!e.alive || e.type === 'boss') continue; e.eye(V).sub(this.eyePos); const d = V.length() - e.radius * 0.6; if (d < bd && V.normalize().dot(F) > 0.6) { best = e; bd = d; } }
-    if (!best) return; this.vel.x += F.x * 5; this.vel.z += F.z * 5; const back = -Math.sin(best.yaw) * F.x - Math.cos(best.yaw) * F.z > 0.5; const k = best.damage(back ? 400 : 75, { stagger: 1.1, dir: F }); G.audio.play('thud'); G.hud.hit(back, k); G.shake(0.12); if (k) this.shield = Math.min(C.shield, this.shield + 15);
+    if (!best) return; this.vel.x += F.x * 5; this.vel.z += F.z * 5; const back = -Math.sin(best.yaw) * F.x - Math.cos(best.yaw) * F.z > 0.5; const k = best.damage(back ? 400 : 75, { stagger: 1.1, dir: F }); G.audio.play('thud'); G.hud.hit(back, k); G.shake(0.12);
   }
 
   grenade() { if (this.grenades <= 0 || this.throwT > 0 || this.dead) return; this.grenades--; this.throwT = 0.7; this.dir(F); const v = F.clone().multiplyScalar(17); v.y += 3.2; v.x += this.vel.x * 0.4; v.z += this.vel.z * 0.4; this.G.throwGrenade(this.eyePos.clone().addScaledVector(F, 0.4), v); this.G.audio.play('throw'); }
@@ -75,11 +77,13 @@ export class Player {
     const { G, input: I } = this; for (const k of ['cool', 'swap', 'meleeT', 'throwT', 'muzzleT']) this[k] = Math.max(0, (this[k] || 0) - dt);
     if (this.dead) { this.deadT += dt; this.eyeH = lerp(this.eyeH, 0.35, dt * 4); this.vel.x *= 0.9; this.vel.z *= 0.9; this.vel.y -= C.gravity * dt; G.phys.move(this, dt); this.updateEye(dt); return; }
     // Bouclier
-    if (this.shield < C.shield && G.time - this.lastHurt > C.shieldDelay) { if (!this.charging) { this.charging = true; G.audio.play('shieldUp'); } this.shield = Math.min(C.shield, this.shield + C.shieldRate * dt); } else this.charging = false;
-    if (this.shield <= 0) { this.beep = (this.beep || 0) - dt; if (this.beep < 0) { this.beep = 0.42; G.audio.play('low'); } }
-    // Filets de sécurité : la carabine se recharge lentement à sec, la santé remonte à mi-barre.
+    const charging = recover(this, G.time - this.lastHurt, dt); if (charging && !this.charging) G.audio.charge((1 - this.shield / C.shield) * C.shieldRefill); this.charging = charging;
+    // Alarme : lente quand le bouclier faiblit, rapide une fois vide ; elle se tait dès que la recharge commence.
+    const level = this.shield / C.shield; this.beep = Math.max(0, (this.beep || 0) - dt); if (!charging && level <= 0.25 && this.beep <= 0) { this.beep = level > 0 ? 0.6 : 0.3; G.audio.play('low'); }
+    // Lueur du bouclier sur la combinaison.
+    this.surge *= Math.exp(-dt * 5); const shine = this.surge * (0.75 + Math.random() * 0.25) + (charging ? 0.22 + 0.14 * Math.sin(G.time * 22) : 0); for (const m of armor) m.emissiveIntensity = shine;
+    // Filet de sécurité : la carabine se recharge lentement à sec.
     const rv = this.ammo.rivet; if (rv.reserve + rv.mag < 36) { this.trickle = (this.trickle || 0) + dt * 5; if (this.trickle >= 1) { this.trickle--; rv.reserve++; } }
-    if (this.shield >= C.shield && this.health < 50) this.health = Math.min(50, this.health + dt * 6);
     // Déplacement
     const wantCrouch = I.crouch || (this.height < C.height && G.phys.blocked(this.pos, this.radius, C.height)); this.height = wantCrouch ? 1.2 : C.height; this.eyeH = lerp(this.eyeH, wantCrouch ? C.crouchEye : C.eye, Math.min(1, dt * 12));
     const sprint = I.sprint && I.f > 0 && !I.aim && !I.fire && !wantCrouch && this.reloading <= 0; this.sprinting = sprint; const sp = (wantCrouch ? C.crouch : sprint ? C.sprint : C.walk) * (I.aim ? 0.72 : 1); const l = Math.hypot(I.f, I.r) || 1; const f = I.f / l; const r = I.r / l; const s = Math.sin(this.yaw); const c = Math.cos(this.yaw);

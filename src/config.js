@@ -2,7 +2,11 @@
 export const PLAYER = {
   radius: 0.4, height: 1.8, eye: 1.62, crouchEye: 1.05,
   walk: 6.2, sprint: 9, crouch: 3.2, jump: 7.3, gravity: 16,
-  shield: 100, health: 100, shieldDelay: 4, shieldRate: 45, grenades: 4,
+  // Valeurs de Halo 3 : 70 points de bouclier, rechargés en 2 s après 5 s sans dégât ;
+  // 45 points de santé, qui remontent de 9 par seconde après 10 s.
+  shield: 70, shieldDelay: 5, shieldRefill: 2, health: 45, healthDelay: 10, healthRate: 9,
+  damageScale: 0.51, // dégâts des machines ramenés à ces 115 points, à résistance totale égale
+  grenades: 4,
 };
 
 export const WEAPONS = {

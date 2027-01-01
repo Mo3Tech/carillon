@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ZONES } from './world.js';
-import { WEAPONS } from './config.js';
+import { PLAYER, WEAPONS } from './config.js';
 
 const $ = (id) => document.getElementById(id); const V = new THREE.Vector3();
 const set = (el, k, v) => { if (el[`_${k}`] !== v) { el[`_${k}`] = v; if (k === 'text') el.textContent = v; else el.style.setProperty(k, v); } };
@@ -17,13 +17,13 @@ export class Hud {
   boss(n) { $('boss').hidden = !n; if (n) $('boss-n').textContent = n; }
   bossHp(v, s, r) { set($('boss-f'), 'width', `${(v * 100).toFixed(1)}%`); set($('boss-s'), 'text', r ? `${s} (${r})` : s); }
   dead(on) { $('dead').hidden = !on; }
-  damage(from, p, shielded) {
-    $('vig').animate([{ opacity: shielded ? 0.45 : 0.9 }, { opacity: 0 }], 450); if (!from) return; const a = Math.atan2(from.x - p.pos.x, -(from.z - p.pos.z)) + p.yaw; const e = document.createElement('i'); e.style.transform = `rotate(${a}rad)`; $('dirs').append(e); setTimeout(() => e.remove(), 800);
+  damage(from, p, shielded, broke) {
+    if (shielded) $('aegis').animate([{ opacity: broke ? 0.9 : 0.35 }, { opacity: 0 }], broke ? 800 : 300); if (!shielded || broke) $('vig').animate([{ opacity: 0.9 }, { opacity: 0 }], 450); if (!from) return; const a = Math.atan2(from.x - p.pos.x, -(from.z - p.pos.z)) + p.yaw; const e = document.createElement('i'); e.style.transform = `rotate(${a}rad)`; $('dirs').append(e); setTimeout(() => e.remove(), 800);
   }
 
   update(dt, G) {
     const P = G.player; const M = G.mission; const w = P.weapon; const a = P.ammo[P.id];
-    set($('shield-f'), 'width', `${P.shield}%`); set($('health-f'), 'width', `${P.health}%`); $('vitals').classList.toggle('low', P.shield <= 0); $('low').style.opacity = P.shield <= 0 && !P.dead ? 0.5 + Math.sin(G.time * 8) * 0.2 : 0;
+    const level = P.shield / PLAYER.shield; set($('shield-f'), 'width', `${(level * 100).toFixed(1)}%`); const bar = $('vitals').classList; bar.toggle('weak', level <= 0.25 && !P.charging); bar.toggle('empty', level <= 0 && !P.dead); bar.toggle('charging', P.charging && level < 1); $('low').style.opacity = P.shield <= 0 && !P.dead ? 0.5 + Math.sin(G.time * 8) * 0.2 : 0;
     set($('mag'), 'text', String(a.mag)); set($('res'), 'text', String(a.reserve)); set($('gun'), 'text', w.name); $('mag').classList.toggle('low', a.mag <= w.mag * 0.25); set($('nades'), 'text', '●'.repeat(P.grenades) + '○'.repeat(Math.max(0, 4 - P.grenades))); set($('slots'), 'text', P.owned.map((k, i) => `${i + 1} ${WEAPONS[k].name}`).join('   '));
     const gap = 5 + (w.spread + P.bloom) * 420 * (1 - P.zoom * 0.5) + (P.sprinting ? 10 : 0); set($('cross'), '--g', `${gap.toFixed(1)}px`); $('cross').classList.toggle('foe', G.aimFoe); $('scope').classList.toggle('on', P.zoom > 0.8 && P.id === 'percuteur'); $('cross').style.opacity = P.dead || (P.zoom > 0.8 && P.id === 'percuteur') ? 0 : 1;
     this.hitT -= dt; $('hit').style.opacity = this.hitT > 0 ? 1 : 0; this.warnT -= dt; $('warn').style.opacity = this.warnT > 0 ? 1 : 0; this.subT -= dt; if (this.subT < 0) $('sub').classList.remove('on'); this.zoneT -= dt; if (this.zoneT < 0) $('zone').classList.remove('on');

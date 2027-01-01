@@ -38,6 +38,8 @@ Pour garder une copie hors ligne :
 | 1 2 3 ou molette | Changer d'arme |
 | Échap ou P | Pause |
 
+Le bouclier suit les règles de *Halo 3* : après 5 secondes sans dégât, il se recharge en 2 secondes. La santé est cachée et remonte à part, après 10 secondes.
+
 ## Les machines
 
 | Nom | Comportement | Réponse |
@@ -63,6 +65,7 @@ npm test
 - `src/shading.js` : soleil, brume, usure, boucliers, rayons de lumière
 - `src/enemies.js` : comportements, puis animation (`animate` et `show`, sans effet sur les règles)
 - `src/models.js`, `src/porcelain.js`, `src/guns.js` : machines, porcelaine, armes et mains
+- `src/vitals.js` : règles du bouclier et de la santé
 - `src/player.js`, `src/physics.js` : déplacements, armes, collisions, navigation
 - `src/fx.js`, `src/audio.js` : effets, sons et musique synthétisés
 

@@ -70,6 +70,15 @@ export class Audio {
     g.connect(p); p.connect(this.master); p.connect(this.verb); return g;
   }
 
+  // Recharge du bouclier : montée continue, interrompue net si un dégât survient.
+  charge(dur) {
+    this.stopCharge(); const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.13, t + 0.08); g.gain.setValueAtTime(0.13, t + dur); g.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.35); g.connect(this.master); g.connect(this.verb);
+    for (const [type, f0, f1, k] of [['sine', 210, 840, 1], ['triangle', 315, 1260, 0.4]]) { const o = c.createOscillator(); const v = c.createGain(); v.gain.value = k; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(v).connect(g); o.start(t); o.stop(t + dur + 0.4); }
+    this.charging = g;
+  }
+
+  stopCharge() { const g = this.charging; if (!g) return; const t = this.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.02); this.charging = null; }
+
   play(name, pos) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const o = this.at(pos); const r = 0.94 + Math.random() * 0.12;
@@ -96,7 +105,7 @@ export class Audio {
       spawn: () => { this.bell(440 * r, 0.09, 1.1, o); this.bell(660 * r, 0.06, 0.9, o); },
       hurt: () => { this.hiss({ dur: 0.12, gain: 0.22, freq: 1200, f1: 300 }); this.tone({ f0: 240, f1: 110, dur: 0.12, gain: 0.2 }); },
       shieldDown: () => { this.tone({ type: 'sawtooth', f0: 620, f1: 90, dur: 0.5, gain: 0.2, lp: 2000 }); this.hiss({ dur: 0.35, gain: 0.25, freq: 3000, f1: 400 }); },
-      shieldUp: () => this.tone({ f0: 280, f1: 840, dur: 0.7, gain: 0.13 }),
+      shieldHit: () => { this.tone({ type: 'triangle', f0: 1150 * r, f1: 420, dur: 0.1, gain: 0.13 }); this.hiss({ dur: 0.08, gain: 0.13, freq: 3200, type: 'bandpass' }); },
       low: () => this.tone({ type: 'triangle', f0: 520, f1: 500, dur: 0.09, gain: 0.09 }),
       boom: () => { this.hiss({ dur: 0.8, gain: 0.8, freq: 1700, f1: 60, out: o }); this.tone({ f0: 110, f1: 25, dur: 0.7, gain: 0.8, out: o }); },
       throw: () => this.hiss({ dur: 0.16, gain: 0.14, freq: 700, f1: 1700, type: 'bandpass' }),

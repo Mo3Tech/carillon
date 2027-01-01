@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Three.js-0.188-1d1420?logo=threedotjs&logoColor=white" alt="Three.js 0.188">
-  <img src="https://img.shields.io/badge/single_file-795_KB-ff7a45" alt="Single file, 795 KB">
+  <img src="https://img.shields.io/badge/single_file-797_KB-ff7a45" alt="Single file, 797 KB">
   <img src="https://img.shields.io/badge/asset_files-0-2f8f96" alt="Zero asset files">
 </p>
 
@@ -50,7 +50,7 @@ To keep a copy that works offline:
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or wheel | Switch weapon |
 | <kbd>Esc</kbd> or <kbd>P</kbd> | Pause |
 
-Your shield recharges when you stay out of trouble, so cover matters. Three difficulty levels change the damage you take, enemy toughness and how many machines attack at once.
+Your shield follows the *Halo 3* rules: stay unhurt for 5 seconds and it refills in 2. Health is hidden and comes back later, on its own. Cover matters. Three difficulty levels change the damage you take, enemy toughness and how many machines attack at once.
 
 ## The machines
 

@@ -8,6 +8,7 @@ const steel = metal(0x23272d, 0.42, 0.8); const pale = metal(0xb7b8b0, 0.45, 0.4
 const PAINT = { rivet: metal(0x35727d, 0.42, 0.35), percuteur: metal(0x9a472c, 0.42, 0.35), fracas: metal(0x7d7550, 0.5, 0.35) };
 const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.14, 0.85, 0.95) }); const lens = new THREE.MeshStandardMaterial({ color: 0x0d2a33, roughness: 0.05, metalness: 0.9 });
 const glove = metal(0x2f3a44, 0.8, 0.05); const suit = metal(0xc4562a, 0.8, 0.02);
+export const armor = [glove, suit]; for (const m of armor) { m.emissive.setRGB(0.12, 0.75, 0.85); m.emissiveIntensity = 0; }
 
 const put = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.receiveShadow = true; parent.add(m); return m; };
 const block = (p, x, y, z, w, h, d, mat, r = 0.006) => put(p, new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w * 0.35, h * 0.35, d * 0.35)), mat, x, y, z);
